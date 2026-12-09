@@ -41,8 +41,8 @@
       --accent-mint-border: rgba(5, 150, 105, 0.30);
       --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 16px rgba(15, 23, 42, 0.03);
       --shadow-elevated: 0 20px 44px -12px rgba(15, 23, 42, 0.20);
-      --map-land: #E2E8F0;
-      --map-stroke: #CBD5E1;
+      --map-dot: #CBD5E1;
+      --map-grid: #E2E8F0;
       --map-sea: #F1F5F9;
       --spotlight-1: rgba(91, 76, 230, 0.11);
       --spotlight-2: rgba(225, 29, 72, 0.06);
@@ -69,8 +69,8 @@
       --accent-mint-border: rgba(52, 211, 153, 0.35);
       --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 8px 24px -8px rgba(0, 0, 0, 0.5);
       --shadow-elevated: 0 24px 48px -12px rgba(0, 0, 0, 0.78);
-      --map-land: #1E2538;
-      --map-stroke: #2E3750;
+      --map-dot: #2A334A;
+      --map-grid: #192032;
       --map-sea: #0E121C;
       --spotlight-1: rgba(124, 109, 248, 0.18);
       --spotlight-2: rgba(251, 113, 133, 0.11);
@@ -133,7 +133,7 @@
     }
 
     /* ======================================================================
-       HEADER (ADAPTS CLEANLY FOR DESKTOP & MOBILE)
+       HEADER (DESKTOP & MOBILE ADAPTIVE)
     ======================================================================= */
     .app-header {
       position: sticky;
@@ -920,7 +920,7 @@
       min-width: 0;
     }
 
-    /* Cities Grid */
+    /* Cities Grid & Dot-Matrix Map */
     .cities-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -929,6 +929,33 @@
 
     @media (max-width: 768px) {
       .cities-grid { grid-template-columns: 1fr; }
+    }
+
+    .map-shell {
+      position: relative;
+      overflow: hidden;
+      background-color: var(--map-sea);
+      padding: 14px;
+    }
+
+    .map-tooltip {
+      position: absolute;
+      z-index: 15;
+      pointer-events: none;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      box-shadow: var(--shadow-elevated);
+      white-space: nowrap;
+      transform: translate(-50%, -125%);
+    }
+
+    @keyframes pinPulse {
+      0%, 100% { opacity: 0.35; transform: scale(1); }
+      50% { opacity: 0.08; transform: scale(1.65); }
     }
 
     /* Modals (Centered on PC, Slide-up Bottom Sheet on Mobile) */
@@ -1424,8 +1451,8 @@
         </div>
 
         <div class="subtle-box" style="padding: 14px; display: flex; flex-direction: column; gap: 8px; font-size: 12.5px;">
-          <strong style="font-size: 13px;">Why did my phone only create a link shortcut?</strong>
-          <p style="color: var(--text-secondary);">Mobile browsers only unlock the native <strong>"Install App"</strong> prompt when a website is opened over a real <strong>https://</strong> address (not an editor preview iframe or local file).</p>
+          <strong style="font-size: 13px;">How to install on your phone or PC:</strong>
+          <p style="color: var(--text-secondary);">Mobile browsers unlock the full-screen <strong>"Install App"</strong> prompt when hosted on an <strong>https://</strong> URL:</p>
           <ol style="padding-left: 18px; color: var(--text-secondary); display: flex; flex-direction: column; gap: 4px; margin-top: 2px;">
             <li>Export <strong>index.html</strong> and drop it onto <strong>app.netlify.com/drop</strong> (free, 30 seconds).</li>
             <li>Open your new <strong>https://...netlify.app</strong> link on your phone.</li>
@@ -1508,21 +1535,62 @@
       { id: 'uncore', name: 'UNCORE', parent: 'Independent', artists: ['CLOSE YOUR EYES'] },
       { id: 'klap', name: 'KLAP Entertainment', parent: 'Independent', artists: ['VANNER', 'Kep1er (Co-Mgmt)'] },
       { id: 'republic-netflix', name: 'Republic / Netflix Animation', parent: 'Independent', artists: ['HUNTR/X'] },
-      { id: 'indie-solo', name: 'Independent / Solo', parent: 'Independent', artists: ['Dreamcatcher', 'Chuu', 'Yves', 'LOOSSEMBLE', 'ZELO', '1VERSE', 'JUST B', 'HAON', 'oceanfromtheblue'] }
+      { id: 'bbc-defunct', name: 'BlockBerry Creative [Defunct]', parent: 'Independent', artists: ['LOONA', 'LOONA 1/3', 'LOONA ODD EYE CIRCLE', 'LOONA yyxy'] },
+      { id: 'ctdenm', name: 'CTDENM', parent: 'Independent', artists: ['Loossemble'] },
+      { id: 'paix-per-mil', name: 'PAIX PER MIL', parent: 'Independent', artists: ['Yves'] },
+      { id: 'atrp-chu', name: 'ATRP / CHU Company', parent: 'Independent', artists: ['Chuu'] },
+      { id: 'triangle-enm', name: 'Triangle ENM', parent: 'Independent', artists: ['Hyunjin'] },
+      { id: 'indie-solo', name: 'Independent / Solo', parent: 'Independent', artists: ['Dreamcatcher', 'Chuu', 'Yves', 'LOOSSEMBLE', 'LOONA', 'ZELO', '1VERSE', 'JUST B', 'HAON', 'oceanfromtheblue'] }
     ];
 
+    // Real Geographic Lat/Lng Coordinates for Equirectangular Dot-Matrix Projection
     const QUICK_CITIES = [
-      { city: 'Amsterdam', country: 'Netherlands', code: 'AMS', x: 504, y: 146 },
-      { city: 'Arnhem', country: 'Netherlands', code: 'ARN', x: 508, y: 147 },
-      { city: 'Rotterdam', country: 'Netherlands', code: 'RTM', x: 502, y: 148 },
-      { city: 'Brussels', country: 'Belgium', code: 'BRU', x: 500, y: 152 },
-      { city: 'Antwerp', country: 'Belgium', code: 'ANR', x: 501, y: 150 },
-      { city: 'London', country: 'United Kingdom', code: 'LON', x: 486, y: 148 },
-      { city: 'Paris', country: 'France', code: 'PAR', x: 496, y: 160 },
-      { city: 'Berlin', country: 'Germany', code: 'BER', x: 526, y: 145 },
-      { city: 'Seoul', country: 'South Korea', code: 'SEL', x: 836, y: 192 },
-      { city: 'Tokyo', country: 'Japan', code: 'TYO', x: 874, y: 196 },
-      { city: 'Los Angeles', country: 'USA', code: 'LAX', x: 156, y: 196 }
+      { city: 'Amsterdam', country: 'Netherlands', code: 'AMS', lat: 52.37, lng: 4.90 },
+      { city: 'Arnhem', country: 'Netherlands', code: 'ARN', lat: 51.98, lng: 5.91 },
+      { city: 'Rotterdam', country: 'Netherlands', code: 'RTM', lat: 51.92, lng: 4.48 },
+      { city: 'Brussels', country: 'Belgium', code: 'BRU', lat: 50.85, lng: 4.35 },
+      { city: 'Antwerp', country: 'Belgium', code: 'ANR', lat: 51.22, lng: 4.40 },
+      { city: 'London', country: 'United Kingdom', code: 'LON', lat: 51.51, lng: -0.13 },
+      { city: 'Paris', country: 'France', code: 'PAR', lat: 48.86, lng: 2.35 },
+      { city: 'Berlin', country: 'Germany', code: 'BER', lat: 52.52, lng: 13.40 },
+      { city: 'Frankfurt', country: 'Germany', code: 'FRA', lat: 50.11, lng: 8.68 },
+      { city: 'Madrid', country: 'Spain', code: 'MAD', lat: 40.42, lng: -3.70 },
+      { city: 'Warsaw', country: 'Poland', code: 'WAW', lat: 52.23, lng: 21.01 },
+      { city: 'Seoul', country: 'South Korea', code: 'SEL', lat: 37.57, lng: 126.98 },
+      { city: 'Incheon', country: 'South Korea', code: 'ICN', lat: 37.46, lng: 126.71 },
+      { city: 'Tokyo', country: 'Japan', code: 'TYO', lat: 35.68, lng: 139.69 },
+      { city: 'Osaka', country: 'Japan', code: 'OSA', lat: 34.69, lng: 135.50 },
+      { city: 'Bangkok', country: 'Thailand', code: 'BKK', lat: 13.76, lng: 100.50 },
+      { city: 'Singapore', country: 'Singapore', code: 'SIN', lat: 1.35, lng: 103.82 },
+      { city: 'Los Angeles', country: 'USA', code: 'LAX', lat: 34.05, lng: -118.24 },
+      { city: 'New York', country: 'USA', code: 'NYC', lat: 40.71, lng: -74.01 },
+      { city: 'Sydney', country: 'Australia', code: 'SYD', lat: -33.87, lng: 151.21 }
+    ];
+
+    // Continental Polygons (Lng/Lat) for Dot-Matrix World Map Generation
+    const CONTINENT_POLYS = [
+      // North America
+      [[-168,70],[-140,70],[-125,62],[-124,49],[-118,34],[-105,20],[-85,10],[-78,9],[-82,25],[-80,32],[-70,42],[-60,47],[-65,60],[-95,72],[-130,72]],
+      // Greenland
+      [[-55,60],[-42,60],[-20,72],[-25,82],[-60,81],[-68,74]],
+      // South America
+      [[-80,10],[-62,10],[-35,-6],[-38,-18],[-48,-28],[-58,-38],[-68,-54],[-74,-52],[-72,-35],[-71,-18],[-81,-5]],
+      // UK & Ireland
+      [[-10,51],[-5,50],[1,51],[0,58],[-6,58],[-9,54]],
+      // Continental Europe
+      [[-9,37],[0,38],[4,43],[14,40],[18,40],[24,38],[28,41],[30,46],[38,48],[42,60],[30,70],[18,69],[6,61],[5,52],[-4,48],[-9,43]],
+      // Africa
+      [[-17,15],[-5,35],[10,37],[32,31],[43,12],[51,11],[41,-2],[35,-24],[20,-34],[15,-28],[12,-6],[8,4],[-8,5],[-17,15]],
+      // Mainland Asia & Middle East
+      [[28,41],[42,42],[52,38],[60,25],[72,20],[78,8],[88,22],[98,16],[104,2],[109,12],[108,21],[121,25],[122,38],[130,43],[140,52],[160,60],[175,66],[140,72],[105,75],[70,72],[50,68],[42,60],[38,48],[30,46]],
+      // Korean Peninsula
+      [[125,40],[129,41],[129,35],[126,34],[125,38]],
+      // Japan
+      [[130,31],[136,34],[141,38],[145,44],[141,45],[138,39],[131,34]],
+      // Indonesia / Maritime SEA
+      [[96,5],[105,-6],[115,-8],[125,-8],[135,-5],[130,1],[116,4],[102,0]],
+      // Australia
+      [[114,-22],[130,-12],[142,-11],[153,-28],[148,-38],[138,-35],[128,-32],[115,-34]]
     ];
 
     const STORAGE_KEYS = {
@@ -1534,6 +1602,7 @@
 
     let deferredInstallPrompt = null;
     let generatedIcon512DataUrl = '';
+    let cachedDotMatrixSVG = null;
 
     let state = {
       themeMode: localStorage.getItem(STORAGE_KEYS.THEME) || 'auto',
@@ -1549,7 +1618,8 @@
       labelParentFilter: 'All',
       labelSearch: '',
       labelVisitedOnly: false,
-      showLockedStamps: false,
+      passportSearch: '',
+      mapFocus: 'world',
       expandedCities: {},
       logRating: 5
     };
@@ -1572,67 +1642,70 @@
     }
 
     // ========================================================================
-    // PWA DYNAMIC PNG ICON & WEB MANIFEST GENERATOR
+    // PWA ICON & MANIFEST GENERATOR + INSTALL HANDLERS
     // ========================================================================
-    function createAppIconDataUrl(size) {
-      const canvas = document.createElement('canvas');
-      canvas.width = size;
-      canvas.height = size;
-      const ctx = canvas.getContext('2d');
-      const r = size * 0.22;
+    function createAppIconDataURL(size) {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        const r = Math.round(size * 0.22);
 
-      // Rounded Square Background
-      ctx.beginPath();
-      ctx.moveTo(r, 0);
-      ctx.lineTo(size - r, 0);
-      ctx.quadraticCurveTo(size, 0, size, r);
-      ctx.lineTo(size, size - r);
-      ctx.quadraticCurveTo(size, size, size - r, size);
-      ctx.lineTo(r, size);
-      ctx.quadraticCurveTo(0, size, 0, size - r);
-      ctx.lineTo(0, r);
-      ctx.quadraticCurveTo(0, 0, r, 0);
-      ctx.closePath();
+        ctx.beginPath();
+        ctx.moveTo(r, 0);
+        ctx.lineTo(size - r, 0);
+        ctx.quadraticCurveTo(size, 0, size, r);
+        ctx.lineTo(size, size - r);
+        ctx.quadraticCurveTo(size, size, size - r, size);
+        ctx.lineTo(r, size);
+        ctx.quadraticCurveTo(0, size, 0, size - r);
+        ctx.lineTo(0, r);
+        ctx.quadraticCurveTo(0, 0, r, 0);
+        ctx.closePath();
+        ctx.clip();
 
-      const grad = ctx.createLinearGradient(0, 0, size, size);
-      grad.addColorStop(0, '#5B4CE6');
-      grad.addColorStop(0.55, '#9333EA');
-      grad.addColorStop(1, '#E11D48');
-      ctx.fillStyle = grad;
-      ctx.fill();
+        const grad = ctx.createLinearGradient(0, 0, size, size);
+        grad.addColorStop(0, '#5B4CE6');
+        grad.addColorStop(0.55, '#9333EA');
+        grad.addColorStop(1, '#E11D48');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, size, size);
 
-      // Stage Spotlight Beam
-      ctx.beginPath();
-      ctx.moveTo(size * 0.5, size * 0.14);
-      ctx.lineTo(size * 0.2, size * 0.85);
-      ctx.lineTo(size * 0.8, size * 0.85);
-      ctx.closePath();
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
-      ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(size * 0.5, size * 0.12);
+        ctx.lineTo(size * 0.2, size * 0.85);
+        ctx.lineTo(size * 0.8, size * 0.85);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(255,255,255,0.14)';
+        ctx.fill();
 
-      // Ticket Card Outline
-      const tx = size * 0.2;
-      const ty = size * 0.28;
-      const tw = size * 0.6;
-      const th = size * 0.44;
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
-      ctx.lineWidth = Math.max(2, size * 0.025);
-      ctx.strokeRect(tx, ty, tw, th);
+        const tx = size * 0.2, ty = size * 0.28, tw = size * 0.6, th = size * 0.44, tr = size * 0.08;
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(tx, ty, tw, th, tr) : ctx.rect(tx, ty, tw, th);
+        ctx.fillStyle = 'rgba(255,255,255,0.16)';
+        ctx.fill();
+        ctx.lineWidth = Math.max(2, size * 0.02);
+        ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+        ctx.stroke();
 
-      // Center Monogram
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = `900 ${Math.round(size * 0.34)}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('K', size * 0.5, size * 0.52);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = `900 ${Math.round(size * 0.34)}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('K', size * 0.5, size * 0.52);
 
-      return canvas.toDataURL('image/png');
+        return canvas.toDataURL('image/png');
+      } catch (e) {
+        return '';
+      }
     }
 
     function initPWAAssets() {
       try {
-        const icon192 = createAppIconDataUrl(192);
-        generatedIcon512DataUrl = createAppIconDataUrl(512);
+        const icon192 = createAppIconDataURL(192);
+        generatedIcon512DataUrl = createAppIconDataURL(512);
+        if (!icon192) return;
 
         const appleIcon = document.createElement('link');
         appleIcon.rel = 'apple-touch-icon';
@@ -1645,16 +1718,20 @@
         favIcon.href = icon192;
         document.head.appendChild(favIcon);
 
+        const previewImg = document.getElementById('install-logo-preview');
+        if (previewImg) previewImg.src = icon192;
+
         const manifestObj = {
-          name: 'K-STAGE — K-Pop Concert & Label Passport',
+          name: 'K-STAGE — Personal K-Pop Concert & Label Passport',
           short_name: 'K-STAGE',
-          start_url: '.',
+          description: 'Track K-pop world tours by entertainment label and log attended concerts by city.',
+          start_url: window.location.href,
           display: 'standalone',
           background_color: '#0B0D14',
           theme_color: '#5B4CE6',
           icons: [
-            { src: icon192, sizes: '192x192', type: 'image/png' },
-            { src: generatedIcon512DataUrl, sizes: '512x512', type: 'image/png' }
+            { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+            { src: generatedIcon512DataUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
           ]
         };
         const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
@@ -1662,13 +1739,10 @@
         manifestLink.rel = 'manifest';
         manifestLink.href = URL.createObjectURL(blob);
         document.head.appendChild(manifestLink);
-
-        const previewImg = document.getElementById('install-logo-preview');
-        if (previewImg) previewImg.src = icon192;
       } catch (e) {}
     }
 
-    window.addEventListener('beforeinstallprompt', (e) => {
+    window.addEventListener('beforeinstallprompt', e => {
       e.preventDefault();
       deferredInstallPrompt = e;
       const banner = document.getElementById('native-install-banner');
@@ -1688,65 +1762,64 @@
     async function triggerNativeInstall() {
       if (!deferredInstallPrompt) return;
       deferredInstallPrompt.prompt();
-      await deferredInstallPrompt.userChoice;
+      const choice = await deferredInstallPrompt.userChoice;
+      if (choice && choice.outcome === 'accepted') {
+        showToast('K-STAGE installed to your device!');
+        closeInstallModal();
+      }
       deferredInstallPrompt = null;
-      closeInstallModal();
     }
 
     function downloadAppLogoPNG() {
-      if (!generatedIcon512DataUrl) generatedIcon512DataUrl = createAppIconDataUrl(512);
+      if (!generatedIcon512DataUrl) generatedIcon512DataUrl = createAppIconDataURL(512);
       const a = document.createElement('a');
       a.href = generatedIcon512DataUrl;
-      a.download = 'kstage-app-icon-512.png';
+      a.download = 'k-stage-app-icon-512.png';
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      showToast('Downloaded 512x512 K-STAGE App Icon');
+      showToast('Downloaded K-STAGE 512px App Icon (.PNG)');
     }
 
     // ========================================================================
-    // THEME ENGINE (LIGHT / DARK / AUTO SYSTEM SYNC)
+    // THEME ENGINE (LIGHT / DARK / AUTO DEVICE SYNC)
     // ========================================================================
-    function applyTheme(mode, notify) {
+    function applyTheme(mode, save = true) {
       state.themeMode = mode;
-      try { localStorage.setItem(STORAGE_KEYS.THEME, mode); } catch (e) {}
+      if (save) {
+        try { localStorage.setItem(STORAGE_KEYS.THEME, mode); } catch (e) {}
+      }
       const systemDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-      const isDark = mode === 'auto' ? systemDark : mode === 'dark';
-
-      if (isDark) document.documentElement.classList.add('dark');
-      else document.documentElement.classList.remove('dark');
-
+      const resolved = mode === 'auto' ? (systemDark ? 'dark' : 'light') : mode;
+      document.documentElement.classList.toggle('dark', resolved === 'dark');
       document.documentElement.setAttribute('data-theme-mode', mode);
       updateThemeButtons();
-
-      if (notify) {
-        const msg = mode === 'auto'
-          ? `Theme: Auto (${systemDark ? 'Dark' : 'Light'} via Device)`
-          : `Theme: ${mode === 'dark' ? 'Dark Mode' : 'Light Mode'}`;
-        showToast(msg);
-      }
     }
 
-    function setThemeMode(mode) { applyTheme(mode, true); }
+    function setThemeMode(mode) {
+      applyTheme(mode, true);
+      const names = { light: 'Light Mode', dark: 'Dark Mode', auto: 'Auto (System Device)' };
+      showToast(`Theme: ${names[mode]}`);
+    }
 
     function updateThemeButtons() {
-      document.querySelectorAll('.theme-btn').forEach(btn => {
+      document.querySelectorAll('[data-theme-btn]').forEach(btn => {
         btn.classList.toggle('active', btn.getAttribute('data-theme-btn') === state.themeMode);
       });
     }
 
     if (window.matchMedia) {
-      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-        if (state.themeMode === 'auto') applyTheme('auto', false);
-      });
+      const mq = window.matchMedia('(prefers-color-scheme: dark)');
+      const onSysChange = () => { if (state.themeMode === 'auto') applyTheme('auto', false); };
+      if (mq.addEventListener) mq.addEventListener('change', onSysChange);
+      else if (mq.addListener) mq.addListener(onSysChange);
     }
 
     // ========================================================================
-    // HELPERS
+    // DOMAIN HELPERS & DOT-MATRIX PROJECTION
     // ========================================================================
     function escapeHTML(str) {
-      if (str === null || str === undefined) return '';
-      return String(str)
+      return String(str || '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
@@ -1754,44 +1827,70 @@
         .replace(/'/g, '&#39;');
     }
 
-    function getLabelById(labelId) {
-      return state.labels.find(l => l.id === labelId) || { id: labelId, name: 'Independent / Solo', parent: 'Independent', artists: [] };
+    function getLabelById(id) {
+      return state.labels.find(l => l.id === id) || { id: 'custom', name: 'Independent', parent: 'Independent', artists: [] };
     }
 
-    function findLabelForArtist(artistName) {
-      if (!artistName) return null;
-      const needle = artistName.trim().toLowerCase();
-      for (const lbl of state.labels) {
-        if (lbl.artists.some(a => a.toLowerCase() === needle)) return lbl;
-      }
-      for (const lbl of state.labels) {
-        if (lbl.artists.some(a => a.toLowerCase().includes(needle) || needle.includes(a.toLowerCase()))) return lbl;
-      }
-      return null;
+    function findLabelForArtist(name) {
+      const q = (name || '').trim().toLowerCase();
+      if (!q) return null;
+      return state.labels.find(l => l.artists.some(a => a.toLowerCase() === q)) || null;
     }
 
     function getArtistMonogram(artist) {
-      const clean = (artist || 'KS').replace(/[^a-zA-Z0-9& ]/g, '').trim();
-      const words = clean.split(/\s+/).filter(Boolean);
-      if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
+      const clean = (artist || 'K').replace(/[^a-zA-Z0-9&]/g, '');
       return clean.slice(0, 2).toUpperCase() || 'KS';
     }
 
     function getArtistGradient(labelId) {
       const lbl = getLabelById(labelId);
-      return (PARENT_THEMES[lbl.parent] || PARENT_THEMES.Independent).grad;
+      const theme = PARENT_THEMES[lbl.parent] || PARENT_THEMES.Independent;
+      return theme.grad;
     }
 
     function getCityCode(city) {
-      const found = QUICK_CITIES.find(q => q.city.toLowerCase() === (city || '').trim().toLowerCase());
-      if (found) return found.code;
+      const known = QUICK_CITIES.find(q => q.city.toLowerCase() === (city || '').toLowerCase());
+      if (known) return known.code;
       return (city || 'CTY').replace(/[^a-zA-Z]/g, '').slice(0, 3).toUpperCase() || 'CTY';
     }
 
-    function resolveDynamicStatus(tour) {
-      if (tour.date < REFERENCE_TODAY) return 'Completed';
-      if (tour.status === 'Completed') return 'On Sale';
-      return tour.status || 'On Sale';
+    function projectLngLat(lng, lat) {
+      const x = ((lng + 180) / 360) * 1000;
+      const y = ((82 - lat) / 145) * 440;
+      return { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 };
+    }
+
+    function pointInPolygon(lng, lat, poly) {
+      let inside = false;
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const xi = poly[i][0], yi = poly[i][1];
+        const xj = poly[j][0], yj = poly[j][1];
+        const intersect = ((yi > lat) !== (yj > lat)) && (lng < ((xj - xi) * (lat - yi)) / ((yj - yi) || 0.00001) + xi);
+        if (intersect) inside = !inside;
+      }
+      return inside;
+    }
+
+    function getDotMatrixLandSVG() {
+      if (cachedDotMatrixSVG) return cachedDotMatrixSVG;
+      let dots = '';
+      for (let lat = -54; lat <= 78; lat += 3.6) {
+        for (let lng = -174; lng <= 176; lng += 3.8) {
+          let onLand = false;
+          for (let p = 0; p < CONTINENT_POLYS.length; p++) {
+            if (pointInPolygon(lng, lat, CONTINENT_POLYS[p])) {
+              onLand = true;
+              break;
+            }
+          }
+          if (onLand) {
+            const pt = projectLngLat(lng, lat);
+            dots += `<circle cx="${pt.x}" cy="${pt.y}" r="1.65" />`;
+          }
+        }
+      }
+      cachedDotMatrixSVG = dots;
+      return dots;
     }
 
     function formatDateBadge(dateStr) {
@@ -1800,64 +1899,28 @@
         return {
           mon: d.toLocaleDateString('en-US', { month: 'short' }).toUpperCase(),
           day: d.toLocaleDateString('en-US', { day: '2-digit' }),
-          year: String(d.getFullYear())
+          year: d.getFullYear()
         };
       } catch {
-        return { mon: 'TBA', day: '--', year: '2026' };
+        return { mon: 'TBA', day: '--', year: 2026 };
       }
     }
 
+    function resolveDynamicStatus(t) {
+      if (t.date < REFERENCE_TODAY) return 'Completed';
+      return t.status || 'Announced';
+    }
+
     function getStatusStyle(status) {
-      if (status === 'On Sale') return 'background: var(--accent-mint-soft); color: var(--accent-mint); border: 1px solid var(--accent-mint-border);';
-      if (status === 'Presale') return 'background: var(--accent-iris-soft); color: var(--accent-iris); border: 1px solid var(--accent-iris-border);';
-      if (status === 'Sold Out') return 'background: var(--accent-rose-soft); color: var(--accent-rose); border: 1px solid var(--accent-rose-border);';
-      return 'background: var(--bg-surface-subtle); color: var(--text-secondary); border: 1px solid var(--border-hairline);';
-    }
-
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      document.getElementById('toast-msg').textContent = msg;
-      el.classList.add('show');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
-    }
-
-    function downloadICS(tourId) {
-      const t = state.tours.find(x => x.id === tourId);
-      if (!t) return;
-      const lbl = getLabelById(t.labelId);
-      const cleanDate = t.date.replace(/-/g, '');
-      const timeMatch = (t.time || '20:00').match(/(\d{2}):(\d{2})/);
-      const hh = timeMatch ? timeMatch[1] : '20';
-      const mm = timeMatch ? timeMatch[2] : '00';
-      const ics = [
-        'BEGIN:VCALENDAR',
-        'VERSION:2.0',
-        'PRODID:-//K-STAGE//EN',
-        'BEGIN:VEVENT',
-        `UID:${t.id}@kstage.app`,
-        `DTSTAMP:${cleanDate}T${hh}${mm}00`,
-        `DTSTART:${cleanDate}T${hh}${mm}00`,
-        `SUMMARY:${t.artist} — ${t.tour}`,
-        `LOCATION:${t.venue}, ${t.city}, ${t.country}`,
-        `DESCRIPTION:Artist: ${t.artist} (${lbl.name})\\nShowtime: ${t.time || '20:00'}`,
-        'END:VEVENT',
-        'END:VCALENDAR'
-      ].join('\r\n');
-      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${t.artist.replace(/[^a-zA-Z0-9]/g, '_')}_${t.city}.ics`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast(`Exported .ICS calendar invite for ${t.artist}`);
+      if (status === 'Completed') return 'background: var(--bg-surface-subtle); color: var(--text-muted); border: 1px solid var(--border-hairline);';
+      if (status === 'On Sale') return 'background: var(--accent-mint-soft); color: var(--accent-mint);';
+      if (status === 'Presale') return 'background: var(--accent-iris-soft); color: var(--accent-iris);';
+      if (status === 'Sold Out') return 'background: var(--accent-rose-soft); color: var(--accent-rose);';
+      return 'background: var(--bg-surface-subtle); color: var(--text-secondary);';
     }
 
     function getPassportStats() {
-      const sorted = [...state.passport].sort((a, b) => b.date.localeCompare(a.date));
+      const sorted = [...state.passport].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
       const groups = new Set();
       const labelCounts = {};
       const cityGroups = {};
@@ -1880,6 +1943,7 @@
       });
 
       const citiesList = Object.values(cityGroups).sort((a, b) => b.count - a.count);
+
       return {
         sorted,
         concertsCount: sorted.length,
@@ -1892,16 +1956,54 @@
       };
     }
 
-    // ========================================================================
-    // VIEW 1: TOURS (BLANK USER-CONTROLLED SCHEDULE)
-    // ========================================================================
-    function renderToursView() {
-      const regions = ['All', 'Europe', 'South Korea', 'Japan', 'Asia', 'North America'];
-      const parents = ['HYBE', 'SM', 'JYP', 'YG', 'Kakao', 'CJ ENM', 'Independent'];
-      const attendedRefs = new Set(state.passport.map(p => p.tourRefId).filter(Boolean));
-      const attendedPairs = new Set(state.passport.map(p => `${p.artist.toLowerCase()}|${p.city.toLowerCase()}|${p.date}`));
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      const txt = document.getElementById('toast-msg');
+      if (!el || !txt) return;
+      txt.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+    }
 
-      const filtered = state.tours
+    function downloadICS(tourId) {
+      const t = state.tours.find(x => x.id === tourId);
+      if (!t) return;
+      const lbl = getLabelById(t.labelId);
+      const cleanDate = (t.date || '2027-01-01').replace(/-/g, '');
+      const timeDigits = (t.time || '20:00').replace(/[^0-9]/g, '').slice(0, 4).padEnd(4, '0');
+      const ics = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//K-STAGE//CONCERT PASSPORT//EN',
+        'BEGIN:VEVENT',
+        `UID:${t.id}@kstage.app`,
+        `DTSTAMP:${cleanDate}T${timeDigits}00`,
+        `DTSTART:${cleanDate}T${timeDigits}00`,
+        `SUMMARY:${t.artist} - ${t.tour}`,
+        `LOCATION:${t.venue}, ${t.city}, ${t.country}`,
+        `DESCRIPTION:Artist: ${t.artist} (${lbl.name})\\nLocal Showtime: ${t.time || '20:00'}`,
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+
+      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${t.artist.replace(/[^a-zA-Z0-9]/g, '_')}_${t.city}_${t.date}.ics`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Downloaded .ICS calendar file for ${t.artist}`);
+    }
+
+    // ========================================================================
+    // VIEW 1: TOURS (PARTIAL DOM UPDATE FOR FOCUS-SAFE SEARCH)
+    // ========================================================================
+    function getFilteredTours() {
+      return state.tours
         .filter(t => {
           const dynStatus = resolveDynamicStatus(t);
           if (state.tourDateFilter === 'upcoming' && dynStatus === 'Completed') return false;
@@ -1927,6 +2029,118 @@
             ? b.date.localeCompare(a.date)
             : a.date.localeCompare(b.date)
         );
+    }
+
+    function renderToursResultsHTML() {
+      const attendedRefs = new Set(state.passport.map(p => p.tourRefId).filter(Boolean));
+      const attendedPairs = new Set(state.passport.map(p => `${p.artist.toLowerCase()}|${p.city.toLowerCase()}|${p.date}`));
+      const filtered = getFilteredTours();
+
+      if (filtered.length === 0) {
+        return `<div class="card" style="padding: 48px 24px; text-align: center;">
+            <h3 style="font-size: 16px; font-weight: 800;">${state.tours.length === 0 ? 'Your tour list is empty' : 'No matching concerts found'}</h3>
+            <p style="font-size: 13px; color: var(--text-secondary); margin: 6px auto 16px; max-width: 420px;">${state.tours.length === 0 ? 'Add any upcoming or past concert announcements you want to track, or log a show directly into your Passport.' : 'Try clearing your search or filters to see your added concerts.'}</p>
+            <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;">
+              ${state.tours.length > 0 ? `<button type="button" onclick="resetTourFilters()" class="icon-action-btn">Reset Filters</button>` : ''}
+              <button type="button" onclick="openAddTourModal()" class="primary-btn">+ Add Tour Date</button>
+              <button type="button" onclick="openLogModal()" class="icon-action-btn">+ Log Attended Concert</button>
+            </div>
+          </div>`;
+      }
+
+      return `<div class="tour-list">
+          ${filtered.map(t => {
+            const lbl = getLabelById(t.labelId);
+            const dateObj = formatDateBadge(t.date);
+            const dynStatus = resolveDynamicStatus(t);
+            const isAttended = attendedRefs.has(t.id) || attendedPairs.has(`${t.artist.toLowerCase()}|${t.city.toLowerCase()}|${t.date}`);
+
+            return `
+              <article class="card card-hover tour-card" style="${isAttended ? 'border-color: var(--accent-rose-border);' : ''}">
+                <div class="tour-left">
+                  <div class="date-box mono">
+                    <div class="date-mon">${dateObj.mon}</div>
+                    <div class="date-day">${dateObj.day}</div>
+                    <div class="date-yr">${dateObj.year}</div>
+                  </div>
+
+                  <div class="avatar-box" style="background: ${getArtistGradient(t.labelId)};">
+                    ${escapeHTML(getArtistMonogram(t.artist))}
+                  </div>
+
+                  <div class="tour-info">
+                    <div class="tour-top-meta">
+                      <h2 class="artist-name">${escapeHTML(t.artist)}</h2>
+                      <button type="button" onclick="state.tourLabelFilter='${lbl.id}'; render()" class="label-chip">${escapeHTML(lbl.name)}</button>
+                      <span class="status-pill" style="${getStatusStyle(dynStatus)}">${escapeHTML(dynStatus)}</span>
+                    </div>
+                    <p class="tour-subtitle">${escapeHTML(t.tour)}</p>
+                    <div class="tour-loc">
+                      <strong>
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--accent-iris)" stroke-width="2.2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                        ${escapeHTML(t.city)}, ${escapeHTML(t.country)}
+                      </strong>
+                      <span>·</span>
+                      <span>${escapeHTML(t.venue)}</span>
+                      <span>·</span>
+                      <span class="mono" style="font-size: 11.5px;">${escapeHTML(t.time || '20:00 Local')}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="tour-actions">
+                  ${t.ticketUrl ? `<a href="${escapeHTML(t.ticketUrl)}" target="_blank" rel="noopener noreferrer" class="icon-action-btn" style="text-decoration: none;">Tickets ↗</a>` : ''}
+
+                  <button type="button" onclick="downloadICS('${t.id}')" class="icon-action-btn mono" title="Download .ICS Calendar File">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    <span>.ICS</span>
+                  </button>
+
+                  <button type="button" onclick="toggleSaveTour('${t.id}')" class="icon-action-btn ${t.saved ? 'saved' : ''}" title="Bookmark">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="${t.saved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+                  </button>
+
+                  ${
+                    isAttended
+                      ? `<button type="button" onclick="setActiveView('passport')" class="stamp-cta-btn attended">
+                          <span>✓ Attended</span>
+                        </button>`
+                      : `<button type="button" onclick="openLogModalForTour('${t.id}')" class="stamp-cta-btn">
+                          <span>+ I Was There</span>
+                        </button>`
+                  }
+
+                  <button type="button" onclick="deleteTourItem('${t.id}')" class="icon-action-btn danger" title="Remove concert from list">×</button>
+                </div>
+              </article>
+            `;
+          }).join('')}
+        </div>`;
+    }
+
+    function updateToursSearch(val) {
+      state.tourSearch = val;
+      const clearBtn = document.getElementById('tour-search-clear');
+      if (clearBtn) clearBtn.classList.toggle('hidden', !val);
+      const countEl = document.getElementById('tours-count-label');
+      if (countEl) countEl.textContent = `${getFilteredTours().length} shows`;
+      const container = document.getElementById('tours-list-container');
+      if (container) container.innerHTML = renderToursResultsHTML();
+    }
+
+    function clearTourSearch() {
+      const inp = document.getElementById('tour-search-input');
+      if (inp) {
+        inp.value = '';
+        inp.focus();
+      }
+      updateToursSearch('');
+    }
+
+    function renderToursView() {
+      const regions = ['All', 'Europe', 'South Korea', 'Japan', 'Asia', 'North America'];
+      const parents = ['HYBE', 'SM', 'JYP', 'YG', 'Kakao', 'CJ ENM', 'Independent'];
+      const initialCount = getFilteredTours().length;
 
       return `
         <div class="page-header">
@@ -1943,8 +2157,8 @@
           <div class="filter-grid">
             <div class="search-wrap">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-              <input type="text" value="${escapeHTML(state.tourSearch)}" oninput="state.tourSearch = this.value; render()" placeholder="Search artist, tour, city, or venue..." />
-              ${state.tourSearch ? `<button type="button" onclick="state.tourSearch=''; render()" class="clear-input-btn">✕</button>` : ''}
+              <input id="tour-search-input" type="text" value="${escapeHTML(state.tourSearch)}" oninput="updateToursSearch(this.value)" placeholder="Search artist, tour, city, or venue..." />
+              <button id="tour-search-clear" type="button" onclick="clearTourSearch()" class="clear-input-btn ${state.tourSearch ? '' : 'hidden'}" aria-label="Clear search">✕</button>
             </div>
 
             <select onchange="state.tourLabelFilter = this.value; render()">
@@ -1976,101 +2190,20 @@
                 <button type="button" onclick="state.tourDateFilter='upcoming'; render()" class="seg-btn ${state.tourDateFilter === 'upcoming' ? 'active' : ''}">Upcoming</button>
                 <button type="button" onclick="state.tourDateFilter='past'; render()" class="seg-btn ${state.tourDateFilter === 'past' ? 'active' : ''}">Past</button>
               </div>
-              <span class="mono" style="font-size: 11.5px; color: var(--text-muted);">${filtered.length} shows</span>
+              <span id="tours-count-label" class="mono" style="font-size: 11.5px; color: var(--text-muted);">${initialCount} shows</span>
             </div>
           </div>
         </div>
 
-        ${
-          filtered.length === 0
-            ? `<div class="card" style="padding: 48px 24px; text-align: center;">
-                <h3 style="font-size: 16px; font-weight: 800;">${state.tours.length === 0 ? 'Your tour list is empty' : 'No matching concerts found'}</h3>
-                <p style="font-size: 13px; color: var(--text-secondary); margin: 6px auto 16px; max-width: 420px;">${state.tours.length === 0 ? 'Add any upcoming or past concert announcements you want to track, or log a show directly into your Passport.' : 'Try clearing your search or filters to see your added concerts.'}</p>
-                <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;">
-                  ${state.tours.length > 0 ? `<button type="button" onclick="resetTourFilters()" class="icon-action-btn">Reset Filters</button>` : ''}
-                  <button type="button" onclick="openAddTourModal()" class="primary-btn">+ Add Tour Date</button>
-                  <button type="button" onclick="openLogModal()" class="icon-action-btn">+ Log Attended Concert</button>
-                </div>
-              </div>`
-            : `<div class="tour-list">
-                ${filtered.map(t => {
-                  const lbl = getLabelById(t.labelId);
-                  const dateObj = formatDateBadge(t.date);
-                  const dynStatus = resolveDynamicStatus(t);
-                  const isAttended = attendedRefs.has(t.id) || attendedPairs.has(`${t.artist.toLowerCase()}|${t.city.toLowerCase()}|${t.date}`);
-
-                  return `
-                    <article class="card card-hover tour-card" style="${isAttended ? 'border-color: var(--accent-rose-border);' : ''}">
-                      <div class="tour-left">
-                        <div class="date-box mono">
-                          <div class="date-mon">${dateObj.mon}</div>
-                          <div class="date-day">${dateObj.day}</div>
-                          <div class="date-yr">${dateObj.year}</div>
-                        </div>
-
-                        <div class="avatar-box" style="background: ${getArtistGradient(t.labelId)};">
-                          ${escapeHTML(getArtistMonogram(t.artist))}
-                        </div>
-
-                        <div class="tour-info">
-                          <div class="tour-top-meta">
-                            <h2 class="artist-name">${escapeHTML(t.artist)}</h2>
-                            <button type="button" onclick="state.tourLabelFilter='${lbl.id}'; render()" class="label-chip">${escapeHTML(lbl.name)}</button>
-                            <span class="status-pill" style="${getStatusStyle(dynStatus)}">${escapeHTML(dynStatus)}</span>
-                          </div>
-                          <p class="tour-subtitle">${escapeHTML(t.tour)}</p>
-                          <div class="tour-loc">
-                            <strong>
-                              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--accent-iris)" stroke-width="2.2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-                              ${escapeHTML(t.city)}, ${escapeHTML(t.country)}
-                            </strong>
-                            <span>·</span>
-                            <span>${escapeHTML(t.venue)}</span>
-                            <span>·</span>
-                            <span class="mono" style="font-size: 11.5px;">${escapeHTML(t.time || '20:00 Local')}</span>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div class="tour-actions">
-                        ${t.ticketUrl ? `<a href="${escapeHTML(t.ticketUrl)}" target="_blank" rel="noopener noreferrer" class="icon-action-btn" style="text-decoration: none;">Tickets ↗</a>` : ''}
-
-                        <button type="button" onclick="downloadICS('${t.id}')" class="icon-action-btn mono" title="Download .ICS Calendar File">
-                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                          <span>.ICS</span>
-                        </button>
-
-                        <button type="button" onclick="toggleSaveTour('${t.id}')" class="icon-action-btn ${t.saved ? 'saved' : ''}" title="Bookmark">
-                          <svg width="14" height="14" viewBox="0 0 24 24" fill="${t.saved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
-                        </button>
-
-                        ${
-                          isAttended
-                            ? `<button type="button" onclick="setActiveView('passport')" class="stamp-cta-btn attended">
-                                <span>✓ Attended</span>
-                              </button>`
-                            : `<button type="button" onclick="openLogModalForTour('${t.id}')" class="stamp-cta-btn">
-                                <span>+ I Was There</span>
-                              </button>`
-                        }
-
-                        <button type="button" onclick="deleteTourItem('${t.id}')" class="icon-action-btn danger" title="Remove concert from list">×</button>
-                      </div>
-                    </article>
-                  `;
-                }).join('')}
-              </div>`
-        }
+        <div id="tours-list-container">${renderToursResultsHTML()}</div>
       `;
     }
 
     // ========================================================================
-    // VIEW 2: LABELS DIRECTORY
+    // VIEW 2: LABELS DIRECTORY (PARTIAL DOM UPDATE FOR FOCUS-SAFE SEARCH)
     // ========================================================================
-    function renderLabelsView() {
+    function renderLabelsResultsHTML() {
       const stats = getPassportStats();
-      const parents = ['All', 'HYBE', 'SM', 'JYP', 'YG', 'Kakao', 'CJ ENM', 'Independent'];
-
       const filtered = state.labels.filter(lbl => {
         if (state.labelParentFilter !== 'All' && lbl.parent !== state.labelParentFilter) return false;
         if (state.labelVisitedOnly && !stats.labelCounts[lbl.id]) return false;
@@ -2081,6 +2214,84 @@
         }
         return true;
       });
+
+      if (filtered.length === 0) {
+        return `<div class="card" style="padding: 40px 24px; text-align: center;">
+          <h3 style="font-size: 16px; font-weight: 800;">No matching labels or groups</h3>
+          <p style="font-size: 13px; color: var(--text-secondary); margin: 6px auto 14px;">Try another agency or group name, or add a custom group to the roster.</p>
+          <button type="button" onclick="openCustomModal('artist')" class="primary-btn">+ Add Label / Group</button>
+        </div>`;
+      }
+
+      return `<div class="labels-grid">
+        ${filtered.map(lbl => {
+          const theme = PARENT_THEMES[lbl.parent] || PARENT_THEMES.Independent;
+          const stampData = stats.labelCounts[lbl.id];
+          const isStamped = Boolean(stampData);
+
+          return `
+            <article class="card card-hover label-card">
+              <div class="label-top-stripe" style="background: ${theme.grad};"></div>
+              <div class="label-card-body">
+                <div>
+                  <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;">
+                    <div>
+                      <span class="mono" style="font-size: 10.5px; font-weight: 700; color: ${theme.accent};">${escapeHTML(lbl.parent)}</span>
+                      <h2 style="font-size: 16px; font-weight: 800; margin-top: 2px;">${escapeHTML(lbl.name)}</h2>
+                    </div>
+                    ${
+                      isStamped
+                        ? `<span style="padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--accent-mint-soft); color: var(--accent-mint); border: 1px solid var(--accent-mint-border); white-space: nowrap;">✓ Collected (${stampData.count})</span>`
+                        : `<span class="mono" style="font-size: 11px; color: var(--text-muted);">${lbl.artists.length} acts</span>`
+                    }
+                  </div>
+
+                  <div class="artist-chips">
+                    ${lbl.artists.map(artist => {
+                      const seen = stampData && stampData.artists.has(artist);
+                      return `
+                        <button type="button" onclick="filterToursByArtist('${escapeHTML(artist)}')" class="artist-chip ${seen ? 'seen' : ''}" title="Filter tours by ${escapeHTML(artist)}">
+                          <span>${seen ? '✓ ' : ''}${escapeHTML(artist)}</span>
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+
+                <div style="padding-top: 12px; border-top: 1px solid var(--border-hairline); display: flex; justify-content: space-between; font-size: 12px;">
+                  <button type="button" onclick="state.tourLabelFilter='${lbl.id}'; state.tourDateFilter='all'; setActiveView('tours')" style="font-weight: 600; color: var(--text-secondary);">
+                    Filter tours →
+                  </button>
+                  <button type="button" onclick="openLogModalWithPreset('${escapeHTML(lbl.artists[0] || '')}', '${lbl.id}')" style="font-weight: 700; color: var(--accent-iris);">
+                    + Log concert
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('')}
+      </div>`;
+    }
+
+    function updateLabelsSearch(val) {
+      state.labelSearch = val;
+      const clearBtn = document.getElementById('label-search-clear');
+      if (clearBtn) clearBtn.classList.toggle('hidden', !val);
+      const container = document.getElementById('labels-list-container');
+      if (container) container.innerHTML = renderLabelsResultsHTML();
+    }
+
+    function clearLabelSearch() {
+      const inp = document.getElementById('label-search-input');
+      if (inp) {
+        inp.value = '';
+        inp.focus();
+      }
+      updateLabelsSearch('');
+    }
+
+    function renderLabelsView() {
+      const parents = ['All', 'HYBE', 'SM', 'JYP', 'YG', 'Kakao', 'CJ ENM', 'Independent'];
 
       return `
         <div class="page-header">
@@ -2103,7 +2314,8 @@
           <div class="filter-subrow">
             <div class="search-wrap" style="flex: 1; min-width: 220px;">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-              <input type="text" value="${escapeHTML(state.labelSearch)}" oninput="state.labelSearch = this.value; render()" placeholder="Search agency (BIGHIT, MODHAUS, KQ...) or group..." />
+              <input id="label-search-input" type="text" value="${escapeHTML(state.labelSearch)}" oninput="updateLabelsSearch(this.value)" placeholder="Search agency (BIGHIT, MODHAUS, KQ...) or group..." />
+              <button id="label-search-clear" type="button" onclick="clearLabelSearch()" class="clear-input-btn ${state.labelSearch ? '' : 'hidden'}" aria-label="Clear search">✕</button>
             </div>
             <button type="button" onclick="state.labelVisitedOnly = !state.labelVisitedOnly; render()" class="icon-action-btn ${state.labelVisitedOnly ? 'saved' : ''}">
               <span>Collected Stamps Only</span>
@@ -2111,69 +2323,121 @@
           </div>
         </div>
 
-        <div class="labels-grid">
-          ${filtered.map(lbl => {
-            const theme = PARENT_THEMES[lbl.parent] || PARENT_THEMES.Independent;
-            const stampData = stats.labelCounts[lbl.id];
-            const isStamped = Boolean(stampData);
-
-            return `
-              <article class="card card-hover label-card">
-                <div class="label-top-stripe" style="background: ${theme.grad};"></div>
-                <div class="label-card-body">
-                  <div>
-                    <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;">
-                      <div>
-                        <span class="mono" style="font-size: 10.5px; font-weight: 700; color: ${theme.accent};">${escapeHTML(lbl.parent)}</span>
-                        <h2 style="font-size: 16px; font-weight: 800; margin-top: 2px;">${escapeHTML(lbl.name)}</h2>
-                      </div>
-                      ${
-                        isStamped
-                          ? `<span style="padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--accent-mint-soft); color: var(--accent-mint); border: 1px solid var(--accent-mint-border); white-space: nowrap;">✓ Collected (${stampData.count})</span>`
-                          : `<span class="mono" style="font-size: 11px; color: var(--text-muted);">${lbl.artists.length} acts</span>`
-                      }
-                    </div>
-
-                    <div class="artist-chips">
-                      ${lbl.artists.map(artist => {
-                        const seen = stampData && stampData.artists.has(artist);
-                        return `
-                          <button type="button" onclick="filterToursByArtist('${escapeHTML(artist)}')" class="artist-chip ${seen ? 'seen' : ''}" title="Filter tours by ${escapeHTML(artist)}">
-                            <span>${seen ? '✓ ' : ''}${escapeHTML(artist)}</span>
-                          </button>
-                        `;
-                      }).join('')}
-                    </div>
-                  </div>
-
-                  <div style="padding-top: 12px; border-top: 1px solid var(--border-hairline); display: flex; justify-content: space-between; font-size: 12px;">
-                    <button type="button" onclick="state.tourLabelFilter='${lbl.id}'; state.tourDateFilter='all'; setActiveView('tours')" style="font-weight: 600; color: var(--text-secondary);">
-                      Filter tours →
-                    </button>
-                    <button type="button" onclick="openLogModalWithPreset('${escapeHTML(lbl.artists[0] || '')}', '${lbl.id}')" style="font-weight: 700; color: var(--accent-iris);">
-                      + Log concert
-                    </button>
-                  </div>
-                </div>
-              </article>
-            `;
-          }).join('')}
-        </div>
+        <div id="labels-list-container">${renderLabelsResultsHTML()}</div>
       `;
     }
 
     // ========================================================================
-    // VIEW 3: MY PASSPORT
+    // VIEW 3: MY PASSPORT (PARTIAL DOM UPDATE FOR FOCUS-SAFE SEARCH)
     // ========================================================================
-    function renderPassportView() {
+    function renderPassportStubsHTML() {
       const stats = getPassportStats();
+      const q = state.passportSearch.trim().toLowerCase();
+      const filtered = q
+        ? stats.sorted.filter(entry => {
+            const lbl = getLabelById(entry.labelId);
+            const hay = `${entry.artist} ${entry.tour || ''} ${entry.city} ${entry.country} ${entry.venue} ${lbl.name} ${entry.note || ''}`.toLowerCase();
+            return hay.includes(q);
+          })
+        : stats.sorted;
+
+      if (filtered.length === 0) {
+        return `<div class="card" style="padding: 48px 24px; text-align: center;">
+          <h3 style="font-size: 16px; font-weight: 800;">${stats.sorted.length === 0 ? 'Your passport is ready for its first stamp' : 'No matching ticket stubs'}</h3>
+          <p style="font-size: 13px; color: var(--text-secondary); margin: 6px auto 16px; max-width: 430px;">${stats.sorted.length === 0 ? 'Click <strong>+ Log Past or Attended Concert</strong> to add any past concert (2026, 2025, 2024, or earlier) with its city, venue, and label.' : 'Try clearing your search filter to see all logged concerts.'}</p>
+          <button type="button" onclick="${stats.sorted.length === 0 ? 'openLogModal()' : 'clearPassportSearch()'}" class="primary-btn">${stats.sorted.length === 0 ? '+ Log Past or Attended Concert' : 'Clear Search'}</button>
+        </div>`;
+      }
+
       const byYear = {};
-      stats.sorted.forEach(entry => {
+      filtered.forEach(entry => {
         const yr = (entry.date || '2026').slice(0, 4);
         if (!byYear[yr]) byYear[yr] = [];
         byYear[yr].push(entry);
       });
       const years = Object.keys(byYear).sort((a, b) => b.localeCompare(a));
+
+      return years.map(yr => `
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <span class="mono" style="font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 8px; background: var(--bg-surface-subtle); border: 1px solid var(--border-hairline);">${yr}</span>
+            <div style="height: 1px; flex: 1; background: var(--border-hairline);"></div>
+          </div>
+
+          ${byYear[yr].map(entry => {
+            const lbl = getLabelById(entry.labelId);
+            const dObj = formatDateBadge(entry.date);
+            const code = getCityCode(entry.city);
+            const stars = '★'.repeat(entry.rating || 5) + '☆'.repeat(5 - (entry.rating || 5));
+
+            return `
+              <article class="card ticket-stub">
+                <div class="ticket-left">
+                  <div>
+                    <div class="mono" style="font-size: 19px; font-weight: 800; color: var(--accent-iris);">${escapeHTML(code)}</div>
+                    <div style="font-size: 11.5px; color: var(--text-secondary);">${escapeHTML(entry.city)}</div>
+                  </div>
+                  <div>
+                    <div class="mono" style="font-size: 12px; font-weight: 700;">${dObj.mon} ${dObj.day}</div>
+                    <div class="mono" style="font-size: 10px; color: var(--text-muted);">${dObj.year}</div>
+                  </div>
+                </div>
+
+                <div class="ticket-body">
+                  <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;">
+                    <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
+                      <div class="avatar-box" style="background: ${getArtistGradient(entry.labelId)};">
+                        ${escapeHTML(getArtistMonogram(entry.artist))}
+                      </div>
+                      <div style="min-width: 0;">
+                        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 7px;">
+                          <h3 style="font-size: 16.5px; font-weight: 800;">${escapeHTML(entry.artist)}</h3>
+                          <span class="label-chip">${escapeHTML(lbl.name)}</span>
+                        </div>
+                        <p style="font-size: 13px; color: var(--text-secondary); margin-top: 2px;">${escapeHTML(entry.tour || 'Live Concert')}</p>
+                      </div>
+                    </div>
+
+                    <div style="display: flex; gap: 6px; flex-shrink: 0;">
+                      <button type="button" onclick="openEditLogModal('${entry.id}')" class="icon-action-btn" title="Edit stub">Edit</button>
+                      <button type="button" onclick="deletePassportEntry('${entry.id}')" class="icon-action-btn danger" title="Delete stub">✕</button>
+                    </div>
+                  </div>
+
+                  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12.5px;">
+                    <strong>📍 ${escapeHTML(entry.venue)} · ${escapeHTML(entry.city)}, ${escapeHTML(entry.country)}</strong>
+                    ${entry.seatTier ? `<span class="label-chip">${escapeHTML(entry.seatTier)}</span>` : ''}
+                    <span style="color: #F59E0B; letter-spacing: 1px;">${stars}</span>
+                  </div>
+
+                  ${entry.note ? `<p class="subtle-box" style="padding: 9px 12px; font-size: 12.5px; font-style: italic; color: var(--text-secondary);">“${escapeHTML(entry.note)}”</p>` : ''}
+                </div>
+              </article>
+            `;
+          }).join('')}
+        </div>
+      `).join('');
+    }
+
+    function updatePassportSearch(val) {
+      state.passportSearch = val;
+      const clearBtn = document.getElementById('passport-search-clear');
+      if (clearBtn) clearBtn.classList.toggle('hidden', !val);
+      const container = document.getElementById('passport-list-container');
+      if (container) container.innerHTML = renderPassportStubsHTML();
+    }
+
+    function clearPassportSearch() {
+      const inp = document.getElementById('passport-search-input');
+      if (inp) {
+        inp.value = '';
+        inp.focus();
+      }
+      updatePassportSearch('');
+    }
+
+    function renderPassportView() {
+      const stats = getPassportStats();
       const shelfLabels = state.showLockedStamps
         ? state.labels
         : state.labels.filter(l => Boolean(stats.labelCounts[l.id]));
@@ -2264,90 +2528,63 @@
 
         <!-- Ticket Stub Timeline Grouped by Year -->
         <section style="display: flex; flex-direction: column; gap: 14px;">
-          <h2 style="font-size: 16.5px; font-weight: 800;">Perforated Ticket Stubs</h2>
-          ${
-            years.length === 0
-              ? `<div class="card" style="padding: 48px 24px; text-align: center;">
-                  <h3 style="font-size: 16px; font-weight: 800;">Your passport is ready for its first stamp</h3>
-                  <p style="font-size: 13px; color: var(--text-secondary); margin: 6px auto 16px; max-width: 430px;">Click <strong>+ Log Past or Attended Concert</strong> to add any past concert (2026, 2025, 2024, or earlier) with its city, venue, and label.</p>
-                  <button type="button" onclick="openLogModal()" class="primary-btn">+ Log Past or Attended Concert</button>
-                </div>`
-              : years.map(yr => `
-                  <div style="display: flex; flex-direction: column; gap: 12px;">
-                    <div style="display: flex; align-items: center; gap: 10px;">
-                      <span class="mono" style="font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 8px; background: var(--bg-surface-subtle); border: 1px solid var(--border-hairline);">${yr}</span>
-                      <div style="height: 1px; flex: 1; background: var(--border-hairline);"></div>
-                    </div>
-
-                    ${byYear[yr].map(entry => {
-                      const lbl = getLabelById(entry.labelId);
-                      const dObj = formatDateBadge(entry.date);
-                      const code = getCityCode(entry.city);
-                      const stars = '★'.repeat(entry.rating || 5) + '☆'.repeat(5 - (entry.rating || 5));
-
-                      return `
-                        <article class="card ticket-stub">
-                          <div class="ticket-left">
-                            <div>
-                              <div class="mono" style="font-size: 19px; font-weight: 800; color: var(--accent-iris);">${escapeHTML(code)}</div>
-                              <div style="font-size: 11.5px; color: var(--text-secondary);">${escapeHTML(entry.city)}</div>
-                            </div>
-                            <div>
-                              <div class="mono" style="font-size: 12px; font-weight: 700;">${dObj.mon} ${dObj.day}</div>
-                              <div class="mono" style="font-size: 10px; color: var(--text-muted);">${dObj.year}</div>
-                            </div>
-                          </div>
-
-                          <div class="ticket-body">
-                            <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;">
-                              <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
-                                <div class="avatar-box" style="background: ${getArtistGradient(entry.labelId)};">
-                                  ${escapeHTML(getArtistMonogram(entry.artist))}
-                                </div>
-                                <div style="min-width: 0;">
-                                  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 7px;">
-                                    <h3 style="font-size: 16.5px; font-weight: 800;">${escapeHTML(entry.artist)}</h3>
-                                    <span class="label-chip">${escapeHTML(lbl.name)}</span>
-                                  </div>
-                                  <p style="font-size: 13px; color: var(--text-secondary); margin-top: 2px;">${escapeHTML(entry.tour || 'Live Concert')}</p>
-                                </div>
-                              </div>
-
-                              <div style="display: flex; gap: 6px; flex-shrink: 0;">
-                                <button type="button" onclick="openEditLogModal('${entry.id}')" class="icon-action-btn" title="Edit stub">Edit</button>
-                                <button type="button" onclick="deletePassportEntry('${entry.id}')" class="icon-action-btn danger" title="Delete stub">✕</button>
-                              </div>
-                            </div>
-
-                            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12.5px;">
-                              <strong>📍 ${escapeHTML(entry.venue)} · ${escapeHTML(entry.city)}, ${escapeHTML(entry.country)}</strong>
-                              ${entry.seatTier ? `<span class="label-chip">${escapeHTML(entry.seatTier)}</span>` : ''}
-                              <span style="color: #F59E0B; letter-spacing: 1px;">${stars}</span>
-                            </div>
-
-                            ${entry.note ? `<p class="subtle-box" style="padding: 9px 12px; font-size: 12.5px; font-style: italic; color: var(--text-secondary);">“${escapeHTML(entry.note)}”</p>` : ''}
-                          </div>
-                        </article>
-                      `;
-                    }).join('')}
-                  </div>
-                `).join('')
-          }
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;">
+            <h2 style="font-size: 16.5px; font-weight: 800;">Perforated Ticket Stubs</h2>
+            ${
+              stats.sorted.length > 0
+                ? `<div class="search-wrap" style="min-width: 240px; flex: 0 1 320px;">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <input id="passport-search-input" type="text" value="${escapeHTML(state.passportSearch)}" oninput="updatePassportSearch(this.value)" placeholder="Filter stubs by artist, city, venue..." />
+                    <button id="passport-search-clear" type="button" onclick="clearPassportSearch()" class="clear-input-btn ${state.passportSearch ? '' : 'hidden'}" aria-label="Clear search">✕</button>
+                  </div>`
+                : ''
+            }
+          </div>
+          <div id="passport-list-container" style="display: flex; flex-direction: column; gap: 14px;">${renderPassportStubsHTML()}</div>
         </section>
       `;
     }
 
     // ========================================================================
-    // VIEW 4: CITIES & VECTOR WORLD MAP
+    // VIEW 4: CITIES & DOT-MATRIX WORLD MAP WITH REGIONAL ZOOM & TOOLTIPS
     // ========================================================================
+    function getMapViewBox(focus) {
+      if (focus === 'europe') return '455 58 135 90';
+      if (focus === 'asia') return '750 115 160 110';
+      if (focus === 'na') return '110 85 215 140';
+      return '0 0 1000 440';
+    }
+
+    function showMapTooltip(evt, city, count) {
+      const tip = document.getElementById('map-hover-tooltip');
+      const shell = document.getElementById('cities-map-shell');
+      if (!tip || !shell) return;
+      const rect = shell.getBoundingClientRect();
+      tip.textContent = `${city} · ${count} ${count === 1 ? 'show' : 'shows'}`;
+      tip.style.left = `${evt.clientX - rect.left}px`;
+      tip.style.top = `${evt.clientY - rect.top}px`;
+      tip.classList.remove('hidden');
+    }
+
+    function hideMapTooltip() {
+      const tip = document.getElementById('map-hover-tooltip');
+      if (tip) tip.classList.add('hidden');
+    }
+
     function renderCitiesView() {
       const stats = getPassportStats();
+      const isZoomed = state.mapFocus !== 'world';
+      const scaleFactor = isZoomed ? 0.34 : 1;
+
       const pins = stats.citiesList.map((c, idx) => {
         const known = QUICK_CITIES.find(q => q.city.toLowerCase() === c.city.toLowerCase());
-        const x = known ? known.x : 500 + ((idx * 37) % 120) - 60;
-        const y = known ? known.y : 165 + ((idx * 23) % 60) - 30;
-        return { ...c, x, y, code: getCityCode(c.city) };
+        const pt = known
+          ? projectLngLat(known.lng, known.lat)
+          : { x: 500 + ((idx * 37) % 120) - 60, y: 165 + ((idx * 23) % 60) - 30 };
+        return { ...c, x: pt.x, y: pt.y, code: getCityCode(c.city) };
       });
+
+      const dotLand = getDotMatrixLandSVG();
 
       return `
         <div class="page-header">
@@ -2355,29 +2592,45 @@
             <div class="eyebrow mono">Global Travel Footprint</div>
             <h1 class="page-title">Cities &amp; Venues Visited</h1>
           </div>
-          <span class="label-chip mono" style="padding: 6px 12px;">${stats.citiesCount} Cities · ${stats.concertsCount} Shows</span>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+            <div class="seg-group">
+              <button type="button" onclick="state.mapFocus='world'; render()" class="seg-btn ${state.mapFocus === 'world' ? 'active' : ''}">World</button>
+              <button type="button" onclick="state.mapFocus='europe'; render()" class="seg-btn ${state.mapFocus === 'europe' ? 'active' : ''}">Europe</button>
+              <button type="button" onclick="state.mapFocus='asia'; render()" class="seg-btn ${state.mapFocus === 'asia' ? 'active' : ''}">East Asia</button>
+              <button type="button" onclick="state.mapFocus='na'; render()" class="seg-btn ${state.mapFocus === 'na' ? 'active' : ''}">North America</button>
+            </div>
+            <span class="label-chip mono" style="padding: 6px 12px;">${stats.citiesCount} Cities · ${stats.concertsCount} Shows</span>
+          </div>
         </div>
 
-        <section class="card" style="overflow: hidden; background-color: var(--map-sea); padding: 14px;">
-          <svg viewBox="0 0 1000 440" style="width: 100%; height: auto; display: block; border-radius: 12px;" role="img" aria-label="World Map">
-            <g style="fill: var(--map-land); stroke: var(--map-stroke);" stroke-width="1.2" stroke-linejoin="round">
-              <path d="M 92,84 L 246,74 L 316,124 L 296,196 L 246,236 L 214,264 L 184,244 L 154,196 L 114,146 Z" />
-              <path d="M 336,44 L 406,40 L 396,88 L 346,92 Z" />
-              <path d="M 266,276 L 346,296 L 376,356 L 326,434 L 284,424 L 264,344 Z" />
-              <path d="M 454,94 L 576,84 L 606,136 L 576,178 L 484,182 L 464,142 Z" />
-              <path d="M 464,196 L 576,196 L 616,266 L 566,374 L 514,370 L 474,276 Z" />
-              <path d="M 596,88 L 866,84 L 916,156 L 886,236 L 816,286 L 746,296 L 686,246 L 616,216 L 596,156 Z" />
-              <path d="M 868,178 L 886,174 L 882,212 L 864,208 Z" />
-              <path d="M 766,302 L 826,308 L 836,332 L 770,328 Z" />
-              <path d="M 816,342 L 916,338 L 930,402 L 836,412 Z" />
+        <section id="cities-map-shell" class="card map-shell">
+          <div id="map-hover-tooltip" class="map-tooltip hidden"></div>
+          <svg viewBox="${getMapViewBox(state.mapFocus)}" style="width: 100%; height: auto; max-height: 430px; display: block; border-radius: 12px;" role="img" aria-label="Dot-Matrix World Map">
+            <!-- Latitude / Longitude Graticule Lines -->
+            <g style="stroke: var(--map-grid);" stroke-width="${0.7 * scaleFactor}" stroke-dasharray="${3 * scaleFactor} ${3 * scaleFactor}">
+              <line x1="0" y1="88" x2="1000" y2="88" />
+              <line x1="0" y1="164" x2="1000" y2="164" />
+              <line x1="0" y1="248" x2="1000" y2="248" />
+              <line x1="0" y1="335" x2="1000" y2="335" />
+              <line x1="250" y1="0" x2="250" y2="440" />
+              <line x1="500" y1="0" x2="500" y2="440" />
+              <line x1="750" y1="0" x2="750" y2="440" />
             </g>
+
+            <!-- Dot-Matrix Continents -->
+            <g style="fill: var(--map-dot);">${dotLand}</g>
+
+            <!-- Visited City Pins -->
             ${pins.map(pin => `
-              <g style="cursor: pointer;" onclick="toggleCityExpand('${escapeHTML(pin.city)}')">
-                <circle cx="${pin.x}" cy="${pin.y}" r="11" fill="var(--accent-iris)" fill-opacity="0.22" />
-                <circle cx="${pin.x}" cy="${pin.y}" r="5.5" fill="var(--accent-iris)" stroke="#FFFFFF" stroke-width="2" />
-                <g transform="translate(${pin.x - 34}, ${pin.y - 25})">
-                  <rect width="68" height="17" rx="6" style="fill: var(--bg-surface); stroke: var(--border-strong);" stroke-width="1" />
-                  <text x="34" y="11.5" text-anchor="middle" font-size="9.5" font-weight="700" font-family="monospace" style="fill: var(--text-primary);">${escapeHTML(pin.code)} · ${pin.count}</text>
+              <g style="cursor: pointer;"
+                 onmousemove="showMapTooltip(event, '${escapeHTML(pin.city)}', ${pin.count})"
+                 onmouseleave="hideMapTooltip()"
+                 onclick="toggleCityExpand('${escapeHTML(pin.city)}')">
+                <circle cx="${pin.x}" cy="${pin.y}" r="${11 * scaleFactor}" fill="var(--accent-iris)" style="transform-origin: ${pin.x}px ${pin.y}px; animation: pinPulse 2.4s infinite ease-in-out;" />
+                <circle cx="${pin.x}" cy="${pin.y}" r="${5.2 * scaleFactor}" fill="var(--accent-iris)" stroke="#FFFFFF" stroke-width="${1.8 * scaleFactor}" />
+                <g transform="translate(${pin.x - 32 * scaleFactor}, ${pin.y - 23 * scaleFactor})">
+                  <rect width="${64 * scaleFactor}" height="${16 * scaleFactor}" rx="${5 * scaleFactor}" style="fill: var(--bg-surface); stroke: var(--border-strong);" stroke-width="${0.9 * scaleFactor}" />
+                  <text x="${32 * scaleFactor}" y="${11 * scaleFactor}" text-anchor="middle" font-size="${9 * scaleFactor}" font-weight="700" font-family="monospace" style="fill: var(--text-primary);">${escapeHTML(pin.code)} · ${pin.count}</text>
                 </g>
               </g>
             `).join('')}
@@ -2613,7 +2866,7 @@
         .map(l => `<option value="${l.id}">${escapeHTML(l.name)} (${escapeHTML(l.parent)})</option>`)
         .join('');
 
-      document.getElementById('log-city-chips').innerHTML = QUICK_CITIES.map(q => `
+      document.getElementById('log-city-chips').innerHTML = QUICK_CITIES.slice(0, 10).map(q => `
         <button type="button" onclick="selectQuickCity('${escapeHTML(q.city)}', '${escapeHTML(q.country)}')" class="pill-btn" style="background: var(--bg-surface-subtle); border: 1px solid var(--border-hairline);">${escapeHTML(q.city)}</button>
       `).join('');
     }
